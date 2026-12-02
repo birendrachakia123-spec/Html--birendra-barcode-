@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Master Birendra Barcode Pro</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --soft-bg: #eff6ff;
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+        }
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --bg: #0b1120;
+            --card: #111827;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #1f2937;
+            --soft-bg: #172554;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 12px;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.25s, color 0.25s;
+        }
+        .wrap { max-width: 540px; margin: 0 auto; position: relative; }
+        .header {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #fff;
+            padding: 14px 16px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 25px -8px rgba(37, 99, 235, 0.45);
+            margin-bottom: 14px;
+        }
+        .header-title { display: flex; align-items: center; gap: 12px; }
+        .header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+        .header p { margin: 2px 0 0; font-size: 0.75rem; opacity: 0.88; }
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.18);
+            border: none;
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .drawer-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(3px);
+            z-index: 99;
+            display: none;
+        }
+        .drawer {
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            width: 280px;
+            background: var(--card);
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            box-shadow: 4px 0 25px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer.open { transform: translateX(0); }
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .drawer-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-bottom: 6px;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+        .drawer-menu-item.active, .drawer-menu-item:hover { background: var(--soft-bg); color: var(--primary); }
+        .mode-section { display: none; }
+        .mode-section.active { display: block; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+        select, input, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+        }
+        select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+        .pos-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 4px 0 10px; }
+        .pos-chip {
+            padding: 7px 2px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .pos-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .quick-select-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 6px 0 10px; }
+        .quick-code-btn {
+            padding: 8px 6px;
+            border-radius: 8px;
+            border: 1.5px solid var(--primary);
+            background: var(--soft-bg);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+        .quick-code-btn.active { background: var(--primary); color: #fff; }
+        .depth-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 4px 0 10px; }
+        .depth-chip {
+            padding: 7px 2px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .depth-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .viewer-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.12);
+            margin-bottom: 14px;
+        }
+        .code-badge {
+            display: inline-block;
+            background: var(--soft-bg);
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .barcode-box { background: #ffffff; border-radius: 10px; padding: 10px 6px; border: 1px solid #e2e8f0; }
+        .barcode-box svg { width: 100%; height: 95px; max-width: 400px; }
+        .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        .btn-action {
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-secondary { background: var(--soft-bg); color: var(--primary); border: 1.5px solid var(--primary); }
+        .product-card {
+            background: var(--soft-bg);
+            border: 1.5px dashed var(--primary);
+            border-radius: 14px;
+            padding: 14px;
+            margin-top: 10px;
+        }
+        .product-card h3 { margin: 0 0 6px 0; font-size: 1rem; color: var(--primary); }
+        .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 0.82rem; }
+        .detail-item { background: var(--card); padding: 8px; border-radius: 8px; border: 1px solid var(--border); }
+        .detail-item span { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 12px; text-align: center; }
+        .stat-card .num { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+        .stat-card .lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+        .log-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+        .log-table th, .log-table td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border); }
+        .log-table th { color: var(--muted); font-weight: 700; }
+        .lock-banner {
+            background: var(--soft-bg);
+            border: 1px solid var(--primary);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+<div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+
+<div id="sideDrawer" class="drawer">
+    <div class="drawer-header">
+        <h2 style="margin:0; font-size:1.1rem;">Navigation</h2>
+        <button class="icon-btn" style="color:var(--text);" onclick="closeDrawer()">✕</button>
+    </div>
+
+    <button class="drawer-menu-item active" onclick="switchMode('barcodeView', this)">
+        <span>🏷️</span> Barcode Viewer Mode
+    </button>
+    <button class="drawer-menu-item" onclick="switchMode('workLog', this)">
+        <span>📊</span> Work & Scan Log
+    </button>
+    <button class="drawer-menu-item" onclick="switchMode('adminSettings', this)">
+        <span>🔐</span> Admin Settings (Locked)
+    </button>
+</div>
+
+<div class="wrap">
+    <div class="header">
+        <div class="header-title">
+            <button class="icon-btn" onclick="openDrawer()">☰</button>
+            <div>
+                <h1 id="appTitle">Master Birendra Barcode</h1>
+                <p id="appSubtitle">Barcode Viewer • Position A–L</p>
+            </div>
+        </div>
+        <button class="icon-btn" onclick="toggleTheme()">🌙</button>
+    </div>
+
+    <!-- MODE 1: BARCODE VIEWER MODE (NO PASSWORD NEEDED) -->
+    <div id="barcodeViewMode" class="mode-section active">
+        <div class="card">
+            <div class="row-2">
+                <div>
+                    <label>Zone Select</label>
+                    <select id="zoneSelect" onchange="onZoneOrRackChange()"></select>
+                </div>
+                <div>
+                    <label>Rack (1 – 30)</label>
+                    <select id="rackSelect" onchange="onZoneOrRackChange()"></select>
+                </div>
+            </div>
+
+            <div>
+                <label>Position (ALL / A – L)</label>
+                <div id="positionBar" class="pos-grid"></div>
+            </div>
+
+            <div id="selectedQuickSection">
+                <label id="selectedQuickLabel">One-Click Barcode Options</label>
+                <div id="selectedQuickButtons" class="quick-select-grid"></div>
+            </div>
+
+            <div style="margin-top: 8px;">
+                <label>Depth Position</label>
+                <div class="depth-bar">
+                    <button type="button" class="depth-chip active" onclick="setDepth('ALL', this)">ALL</button>
+                    <button type="button" class="depth-chip" onclick="setDepth('FRONT', this)">FRONT</button>
+                    <button type="button" class="depth-chip" onclick="setDepth('MID', this)">MID</button>
+                    <button type="button" class="depth-chip" onclick="setDepth('BACK', this)">BACK</button>
+                </div>
+            </div>
+
+            <div>
+                <label>Quick Jump Code</label>
+                <input type="text" id="jumpInput" placeholder="e.g. HTN-D-8-B-2" onkeydown="if(event.key==='Enter') jumpToCode()">
+            </div>
+        </div>
+
+        <div class="viewer-card">
+            <div id="codeBadge" class="code-badge">HTN-A-1</div>
+            <div class="barcode-box">
+                <svg id="barcodeSvg"></svg>
+            </div>
+            <div id="posInfo" style="margin-top:8px; font-size:0.75rem; color:var(--muted);"></div>
+
+            <div class="action-row">
+                <button class="btn-action btn-secondary" onclick="stepSequence(-1)">◀ Prev</button>
+                <button class="btn-action btn-secondary" onclick="stepSequence(1)">Next ▶</button>
+                <button class="btn-action btn-primary" onclick="printBarcodeLabel()">🖨️ Print</button>
+                <button class="btn-action btn-success" onclick="downloadBarcodePng()">💾 Save PNG</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODE 2: WORK & SCAN LOG MODE (NO PASSWORD NEEDED) -->
+    <div id="workLogMode" class="mode-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div id="statTotalScans" class="num">0</div>
+                <div class="lbl">TOTAL PUTAWAYS TODAY</div>
+            </div>
+            <div class="stat-card">
+                <div id="statActiveZone" class="num">HTN-A</div>
+                <div class="lbl">CURRENT ZONE</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <label>Scan / Enter Product SKU / Code</label>
+            <div style="display:flex; gap:8px; margin-top:4px;">
+                <input type="text" id="productSkuInput" placeholder="e.g. SKU-1010 or Scan QR">
+                <button class="btn-action btn-primary" onclick="lookupProduct()">Find Details</button>
+            </div>
+
+            <div id="productDetailsCard" class="product-card" style="display:none;">
+                <h3 id="detName">Product Name</h3>
+                <div class="details-grid">
+                    <div class="detail-item"><span>SKU / CODE</span><strong id="detSku">-</strong></div>
+                    <div class="detail-item"><span>CATEGORY</span><strong id="detCat">-</strong></div>
+                    <div class="detail-item"><span>ASSIGNED LOCATION</span><strong id="detLoc">-</strong></div>
+                    <div class="detail-item"><span>QUANTITY</span><strong id="detQty">1</strong></div>
+                </div>
+
+                <div style="margin-top:10px; display:flex; gap:8px;">
+                    <button class="btn-action btn-success" style="width:100%;" onclick="logPutawayAction()">Log Putaway Location</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <label>Today's Putaway Activity Log</label>
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>SKU / Product</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody id="logTableBody">
+                    <tr><td colspan="3" style="text-align:center; color:var(--muted);">No scan records logged yet today.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODE 3: ADMIN SETTINGS MODE (PASSWORD REQUIRED ONLY HERE: Birendra9212) -->
+    <div id="adminSettingsMode" class="mode-section">
+        <div class="lock-banner">
+            <span id="editLockStatus">🔒 Edit/Modify: <strong>LOCKED</strong></span>
+            <button id="lockToggleBtn" class="btn-action btn-warning" style="padding:6px 10px;" onclick="toggleEditSession()">Unlock Edit</button>
+        </div>
+
+        <div id="protectedEditPanel" style="display:none;">
+            <div class="card">
+                <label>Custom Location Management</label>
+                <div style="display:flex; gap:8px; margin-top:6px;">
+                    <input type="text" id="customLocInput" placeholder="e.g. HTN-K-1 or BAY-05">
+                    <button class="btn-action btn-success" onclick="addCustomLocation()">+ Add</button>
+                </div>
+
+                <div style="margin-top:14px;">
+                    <label>Saved Custom Locations</label>
+                    <div id="customLocList" style="margin-top:6px;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <label>App Title & Settings Edit</label>
+                <div style="display:flex; gap:8px; margin-top:6px;">
+                    <input type="text" id="titleEditInput" placeholder="App Title">
+                    <button class="btn-action btn-primary" onclick="saveAppTitleEdit()">Save</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <label>Admin Password Security</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+                    <button class="btn-action btn-secondary" onclick="changeAdminPinPrompt()">🔑 Change Password</button>
+                    <button class="btn-action btn-danger" onclick="resetAdminPinToDefault()">↺ Reset to Birendra9212</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DEFAULT_EDIT_PASSWORD = "Birendra9212";
+    const ZONES = ['CUSTOM', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+    const SUB_CATS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
+    const SUB_NUMS = [1, 2, 3, 4, 5];
+    const POSITIONS = ['ALL', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+    const STORAGE_CUSTOM_KEY = 'mbb_custom_locations';
+    const STORAGE_PIN_KEY = 'mbb_edit_password_birendra';
+    const STORAGE_LOGS_KEY = 'mbb_putaway_logs';
+    const STORAGE_TITLE_KEY = 'mbb_custom_title';
+
+    let currentList = [];
+    let currentIndex = 0;
+    let currentPosition = 'ALL';
+    let currentDepth = 'ALL';
+    let isEditUnlocked = false;
+
+    function getEditPassword() {
+        return localStorage.getItem(STORAGE_PIN_KEY) || DEFAULT_EDIT_PASSWORD;
+    }
+
+    function verifyEditPassword(onSuccess) {
+        if (isEditUnlocked) {
+            onSuccess();
+            return;
+        }
+        const entered = prompt("Edit / Modify karne ke liye Password dalein:");
+        if (entered === null) return;
+        if (entered === getEditPassword()) {
+            isEditUnlocked = true;
+            updateEditLockUI();
+            onSuccess();
+        } else {
+            alert("Galat password! Bina password ke edit ya modify nahi kar sakte.");
+        }
+    }
+
+    function toggleEditSession() {
+        if (isEditUnlocked) {
+            isEditUnlocked = false;
+            updateEditLockUI();
+        } else {
+            verifyEditPassword(() => {
+                updateEditLockUI();
+            });
+        }
+    }
+
+    function updateEditLockUI() {
+        const statusEl = document.getElementById('editLockStatus');
+        const btnEl = document.getElementById('lockToggleBtn');
+        const panelEl = document.getElementById('protectedEditPanel');
+
+        if (isEditUnlocked) {
+            statusEl.innerHTML = '🔓 Edit/Modify: <strong>UNLOCKED</strong>';
+            btnEl.textContent = 'Lock Now';
+            btnEl.className = 'btn-action btn-danger';
+            panelEl.style.display = 'block';
+            document.getElementById('titleEditInput').value = document.getElementById('appTitle').textContent;
+            renderCustomLocationsList();
+        } else {
+            statusEl.innerHTML = '🔒 Edit/Modify: <strong>LOCKED</strong>';
+            btnEl.textContent = 'Unlock Edit';
+            btnEl.className = 'btn-action btn-warning';
+            panelEl.style.display = 'none';
+        }
+    }
+
+    function saveAppTitleEdit() {
+        verifyEditPassword(() => {
+            const val = document.getElementById('titleEditInput').value.trim();
+            if (!val) return;
+            localStorage.setItem(STORAGE_TITLE_KEY, val);
+            document.getElementById('appTitle').textContent = val;
+            document.title = val;
+            alert("Title update ho gaya!");
+        });
+    }
+
+    function changeAdminPinPrompt() {
+        verifyEditPassword(() => {
+            const newPass = prompt("Naya password dalein (kam se kam 6 characters):");
+            if (newPass && newPass.trim().length >= 6) {
+                localStorage.setItem(STORAGE_PIN_KEY, newPass.trim());
+                alert("Password update ho gaya hai!");
+            } else {
+                alert("Kam se kam 6 characters ka password dalein.");
+            }
+        });
+    }
+
+    function resetAdminPinToDefault() {
+        verifyEditPassword(() => {
+            localStorage.setItem(STORAGE_PIN_KEY, DEFAULT_EDIT_PASSWORD);
+            alert("Password reset karke Birendra9212 set kar diya gaya hai.");
+        });
+    }
+
+    function openDrawer() {
+        document.getElementById('sideDrawer').classList.add('open');
+        document.getElementById('drawerOverlay').style.display = 'block';
+    }
+
+    function closeDrawer() {
+        document.getElementById('sideDrawer').classList.remove('open');
+        document.getElementById('drawerOverlay').style.display = 'none';
+    }
+
+    function switchMode(mode, element) {
+        document.querySelectorAll('.mode-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.drawer-menu-item').forEach(el => el.classList.remove('active'));
+        if (element) element.classList.add('active');
+
+        if (mode === 'barcodeView') {
+            document.getElementById('barcodeViewMode').classList.add('active');
+            document.getElementById('appSubtitle').textContent = "Barcode Viewer • Position A–L";
+        } else if (mode === 'workLog') {
+            document.getElementById('workLogMode').classList.add('active');
+            document.getElementById('appSubtitle').textContent = "Work & Scan Putaway Log";
+            renderWorkLogs();
+        } else if (mode === 'adminSettings') {
+            document.getElementById('adminSettingsMode').classList.add('active');
+            document.getElementById('appSubtitle').textContent = "Admin & Edit Lock";
+            updateEditLockUI();
+        }
+        closeDrawer();
+    }
+
+    function getSavedCustomLocations() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_KEY) || '[]'); }
+        catch (e) { return []; }
+    }
+
+    function addCustomLocation() {
+        verifyEditPassword(() => {
+            const input = document.getElementById('customLocInput');
+            const val = input.value.trim().toUpperCase();
+            if (!val) { alert('Kripya koi location code dalein.'); return; }
+            let customList = getSavedCustomLocations();
+            if (!customList.includes(val)) {
+                customList.unshift(val);
+                localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(customList));
+            }
+            input.value = '';
+            renderCustomLocationsList();
+            alert(`Location ${val} added.`);
+        });
+    }
+
+    function deleteCustomLocation(code) {
+        verifyEditPassword(() => {
+            let customList = getSavedCustomLocations();
+            customList = customList.filter(item => item !== code);
+            localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(customList));
+            renderCustomLocationsList();
+        });
+    }
+
+    function renderCustomLocationsList() {
+        const container = document.getElementById('customLocList');
+        const customList = getSavedCustomLocations();
+        if (!customList.length) {
+            container.innerHTML = '<p style="font-size:0.8rem; color:var(--muted);">No custom locations saved yet.</p>';
+            return;
+        }
+        container.innerHTML = '';
+        customList.forEach(code => {
+            const div = document.createElement('div');
+            div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid var(--border); font-size:0.85rem; font-weight:700;';
+            div.innerHTML = `<span>${code}</span> <button class="btn-action btn-danger" style="padding:4px 8px;" onclick="deleteCustomLocation('${code}')">Delete</button>`;
+            container.appendChild(div);
+        });
+    }
+
+    function initPositionBar() {
+        const bar = document.getElementById('positionBar');
+        bar.innerHTML = '';
+        POSITIONS.forEach(pos => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pos-chip' + (pos === currentPosition ? ' active' : '');
+            btn.textContent = pos;
+            btn.onclick = () => {
+                currentPosition = pos;
+                bar.querySelectorAll('.pos-chip').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                rebuildAndRenderList();
+            };
+            bar.appendChild(btn);
+        });
+    }
+
+    function initSelectors() {
+        const savedTitle = localStorage.getItem(STORAGE_TITLE_KEY);
+        if (savedTitle) {
+            document.getElementById('appTitle').textContent = savedTitle;
+            document.title = savedTitle;
+        }
+
+        const zSel = document.getElementById('zoneSelect');
+        const rSel = document.getElementById('rackSelect');
+        zSel.innerHTML = '';
+        ZONES.forEach(z => {
+            const opt = document.createElement('option');
+            opt.value = z;
+            opt.textContent = z === 'CUSTOM' ? 'Custom Locations' : `HTN-${z}`;
+            zSel.appendChild(opt);
+        });
+        rSel.innerHTML = '';
+        for (let r = 1; r <= 30; r++) {
+            const opt = document.createElement('option');
+            opt.value = r;
+            opt.textContent = `Rack ${r}`;
+            rSel.appendChild(opt);
+        }
+        initPositionBar();
+        zSel.value = 'A';
+        onZoneOrRackChange();
+    }
+
+    function buildLocationList(zone, rack, pos) {
+        if (zone === 'CUSTOM') {
+            const customList = getSavedCustomLocations();
+            return customList.length ? customList : ['NO-CUSTOM-LOCATIONS'];
+        }
+        const base = `HTN-${zone}-${rack}`;
+        if (pos !== 'ALL') {
+            const list = [];
+            for (let n = 1; n <= 7; n++) list.push(`${base}-${pos}-${n}`);
+            return list;
+        }
+        const list = [base];
+        SUB_CATS.forEach(sc => {
+            SUB_NUMS.forEach(sn => list.push(`${base}-${sc}-${sn}`));
+        });
+        return list;
+    }
+
+    function getOneClickCodes(zone, rack, pos) {
+        if (zone === 'CUSTOM') return [];
+        const activePos = pos === 'ALL' ? 'A' : pos;
+        const baseRack = `HTN-${zone}-${rack}`;
+        const posPrefix = `${baseRack}-${activePos}`;
+        return [baseRack, `${posPrefix}-1`, `${posPrefix}-2`, `${posPrefix}-3`, `${posPrefix}-4`, `${posPrefix}-5`];
+    }
+
+    function renderOneClickButtons() {
+        const section = document.getElementById('selectedQuickSection');
+        const labelEl = document.getElementById('selectedQuickLabel');
+        const container = document.getElementById('selectedQuickButtons');
+        const zone = document.getElementById('zoneSelect').value;
+        const rack = document.getElementById('rackSelect').value;
+
+        if (zone === 'CUSTOM') { section.style.display = 'none'; return; }
+        section.style.display = 'block';
+        const effectivePos = currentPosition === 'ALL' ? 'A' : currentPosition;
+        labelEl.textContent = `Selected HTN-${zone} • Rack ${rack} • Pos ${effectivePos} (1-Click Barcode)`;
+
+        const codes = getOneClickCodes(zone, rack, currentPosition);
+        const currentBase = currentList[currentIndex] || '';
+        container.innerHTML = '';
+
+        codes.forEach(code => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quick-code-btn' + (code === currentBase ? ' active' : '');
+            btn.textContent = code;
+            btn.onclick = () => {
+                const existingIdx = currentList.indexOf(code);
+                if (existingIdx >= 0) currentIndex = existingIdx;
+                else { currentList.unshift(code); currentIndex = 0; }
+                renderCurrent();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function onZoneOrRackChange() {
+        const zone = document.getElementById('zoneSelect').value;
+        document.getElementById('rackSelect').disabled = (zone === 'CUSTOM');
+        document.getElementById('statActiveZone').textContent = zone === 'CUSTOM' ? 'CUSTOM' : `HTN-${zone}`;
+        rebuildAndRenderList();
+    }
+
+    function rebuildAndRenderList(targetCode = '') {
+        const zone = document.getElementById('zoneSelect').value;
+        const rack = document.getElementById('rackSelect').value;
+        currentList = buildLocationList(zone, rack, currentPosition);
+        const foundIdx = targetCode ? currentList.indexOf(targetCode) : -1;
+        currentIndex = foundIdx >= 0 ? foundIdx : 0;
+        renderCurrent();
+    }
+
+    function setDepth(depth, el) {
+        currentDepth = depth;
+        document.querySelectorAll('.depth-chip').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        renderCurrent();
+    }
+
+    function stepSequence(dir) {
+        if (!currentList.length) return;
+        currentIndex = (currentIndex + dir + currentList.length) % currentList.length;
+        renderCurrent();
+    }
+
+    function jumpToCode() {
+        const raw = document.getElementById('jumpInput').value.trim().toUpperCase();
+        if (!raw) return;
+        const customList = getSavedCustomLocations();
+        if (customList.includes(raw)) {
+            document.getElementById('zoneSelect').value = 'CUSTOM';
+            currentPosition = 'ALL';
+            initPositionBar();
+            rebuildAndRenderList(raw);
+            return;
+        }
+        const match = raw.match(/^HTN-([A-J])-(\d{1,2})(?:-([A-L])-([1-7])|-[A-T]-[1-5])?(?:-(FRONT|MID|BACK))?$/);
+        if (!match) { alert('Valid format dalein, jaise HTN-D-8-B-2 ya HTN-A-1'); return; }
+        const zone = match[1];
+        const rack = Math.min(30, Math.max(1, Number(match[2])));
+        const posFromCode = match[3];
+        currentPosition = (posFromCode && POSITIONS.includes(posFromCode)) ? posFromCode : 'ALL';
+        initPositionBar();
+        document.getElementById('zoneSelect').value = zone;
+        document.getElementById('rackSelect').value = rack;
+        rebuildAndRenderList(raw.replace(/-(FRONT|MID|BACK)$/, ''));
+    }
+
+    function buildFinalCode(base) {
+        if (base === 'NO-CUSTOM-LOCATIONS') return base;
+        if (currentDepth === 'ALL') return base;
+        return `${base}-${currentDepth}`;
+    }
+
+    function renderCurrent() {
+        if (!currentList.length) return;
+        const base = currentList[currentIndex];
+        const finalCode = buildFinalCode(base);
+        document.getElementById('codeBadge').textContent = finalCode;
+        document.getElementById('posInfo').textContent =
+            `Item ${currentIndex + 1} of ${currentList.length} • Pos: ${currentPosition} • Depth: ${currentDepth}`;
+        renderOneClickButtons();
+        try {
+            JsBarcode('#barcodeSvg', finalCode, {
+                format: 'CODE128',
+                lineColor: '#000000',
+                width: 2.2,
+                height: 80,
+                displayValue: true,
+                fontSize: 14,
+                margin: 4
+            });
+        } catch (e) {}
+    }
+
+    function printBarcodeLabel() { window.print(); }
+
+    function downloadBarcodePng() {
+        const svg = document.getElementById('barcodeSvg');
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svg);
+        const img = new Image();
+        img.src = 'data:image/svg+xml;base64,' + btoa(svgStr);
+        img.onload = function () {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width || 400;
+            canvas.height = img.height || 120;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            const a = document.createElement('a');
+            a.download = `${document.getElementById('codeBadge').textContent}.png`;
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+        };
+    }
+
+    let currentScannedProduct = null;
+
+    function lookupProduct() {
+        const code = document.getElementById('productSkuInput').value.trim().toUpperCase();
+        if (!code) { alert("SKU code enter karein!"); return; }
+        currentScannedProduct = { sku: code, name: `Item ${code}`, category: "Warehouse General", qty: 1 };
+        document.getElementById('detName').textContent = currentScannedProduct.name;
+        document.getElementById('detSku').textContent = currentScannedProduct.sku;
+        document.getElementById('detCat').textContent = currentScannedProduct.category;
+        document.getElementById('detLoc').textContent = document.getElementById('codeBadge').textContent;
+        document.getElementById('detQty').textContent = currentScannedProduct.qty;
+        document.getElementById('productDetailsCard').style.display = 'block';
+    }
+
+    function logPutawayAction() {
+        if (!currentScannedProduct) return;
+        const currentLoc = document.getElementById('codeBadge').textContent;
+        const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || '[]');
+        const newLog = {
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            sku: currentScannedProduct.sku,
+            location: currentLoc
+        };
+        logs.unshift(newLog);
+        localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+        alert(`Putaway Logged: ${currentScannedProduct.sku} placed at ${currentLoc}`);
+        document.getElementById('productDetailsCard').style.display = 'none';
+        document.getElementById('productSkuInput').value = '';
+        renderWorkLogs();
+    }
+
+    function renderWorkLogs() {
+        const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || '[]');
+        document.getElementById('statTotalScans').textContent = logs.length;
+        const tbody = document.getElementById('logTableBody');
+        if (!logs.length) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--muted);">No scan records logged yet today.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        logs.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${item.time}</td><td><strong>${item.sku}</strong></td><td><code>${item.location}</code></td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const isDark = body.getAttribute('data-theme') === 'dark';
+        body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        document.querySelector('.header .icon-btn:last-child').textContent = isDark ? '🌙' : '☀️';
+    }
+
+    initSelectors();
+</script>
+</body>
+</html>
